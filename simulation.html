@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UCS201 Interactive Lab</title><link rel="stylesheet" href="style.css"></head><body><header><h1>Interactive Lab: Sorting and Circular Queue</h1><p>Learning goal: compare how many comparisons and swaps each sorting algorithm needs (CO5, K3–K4) and see how a circular queue wraps around (CO2, K3).</p></header>
+<nav><a href="index.html">Home</a><a href="hi.html">हिन्दी</a></nav><main>
+<section><h2>1. Sorting Lab</h2><div class="card"><p>Predict first: which algorithm will use the fewest comparisons on a <i>nearly sorted</i> array? Then test your prediction.</p>
+<select id="algo"><option value="bubble">Bubble sort</option><option value="selection">Selection sort</option><option value="insertion">Insertion sort</option><option value="merge">Merge sort</option><option value="quick">Quick sort</option></select>
+<select id="kind"><option value="random">Random</option><option value="nearly">Nearly sorted</option><option value="reverse">Reversed</option></select>
+<label>Size <input type="range" id="size" min="6" max="40" value="16"></label>
+<button id="gen">New array</button><button id="step">Step</button><button id="play">Play</button><button id="cmp">Compare all</button>
+<p id="stats" aria-live="polite"></p><canvas id="cv" width="900" height="240" style="width:100%;max-width:900px;border:1px solid var(--bd);border-radius:8px"></canvas>
+<div id="tbl" class="scroll"></div></div></section>
+<section><h2>2. Circular Queue Explorer (size 6)</h2><div class="card"><input id="qv" type="number" value="10" style="width:80px"><button id="enq">Enqueue</button><button id="deq">Dequeue</button><button id="qrs">Reset</button>
+<p id="qmsg" aria-live="polite"></p><div id="slots" style="display:flex;gap:6px;flex-wrap:wrap"></div><p>Rule: rear = (rear + 1) mod size. Count tracks full/empty. Try: fill it, dequeue twice, enqueue again and watch rear wrap to index 0.</p></div></section>
+<section><h2>Reflect</h2><p>Why does insertion sort do so well on nearly sorted input? Why can quick sort be slow on a reversed array when the first element is the pivot? Write your answer in the exit ticket.</p></section></main>
+<script>
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),$=id=>document.getElementById(id);
+let frames=[],fi=0,timer=null,base=[];
+function mk(){const n=+$('size').value,k=$('kind').value;let a=Array.from({length:n},(_,i)=>i+1);
+ if(k==='random')a.sort(()=>Math.random()-.5);else if(k==='reverse')a.reverse();else{for(let t=0;t<Math.max(1,n>>3);t++){const i=Math.random()*n|0,j=Math.random()*n|0;[a[i],a[j]]=[a[j],a[i]];}}return a;}
+function run(algo,src){const a=src.slice(),F=[];let c=0,s=0;const snap=(h)=>F.push({a:a.slice(),h:h||[],c,s});snap();
+ if(algo==='bubble'){for(let i=0;i<a.length-1;i++)for(let j=0;j<a.length-1-i;j++){c++;if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];s++;}snap([j,j+1]);}}
+ if(algo==='selection'){for(let i=0;i<a.length-1;i++){let m=i;for(let j=i+1;j<a.length;j++){c++;if(a[j]<a[m])m=j;snap([i,j]);}if(m!==i){[a[i],a[m]]=[a[m],a[i]];s++;snap([i,m]);}}}
+ if(algo==='insertion'){for(let i=1;i<a.length;i++){let k=a[i],j=i-1;while(j>=0){c++;if(a[j]>k){a[j+1]=a[j];s++;j--;snap([j+1,i]);}else break;}a[j+1]=k;snap([j+1]);}}
+ if(algo==='merge'){(function ms(l,r){if(r-l<1)return;const m=(l+r)>>1;ms(l,m);ms(m+1,r);const L=a.slice(l,m+1),R=a.slice(m+1,r+1);let i=0,j=0,k=l;while(i<L.length&&j<R.length){c++;a[k++]=L[i]<=R[j]?L[i++]:R[j++];s++;snap([k-1]);}while(i<L.length){a[k++]=L[i++];s++;snap([k-1]);}while(j<R.length){a[k++]=R[j++];s++;snap([k-1]);}})(0,a.length-1);}
+ if(algo==='quick'){(function qs(l,r){if(l>=r)return;const p=a[l];let i=l+1;for(let j=l+1;j<=r;j++){c++;if(a[j]<p){[a[i],a[j]]=[a[j],a[i]];s++;i++;}snap([j,l]);}[a[l],a[i-1]]=[a[i-1],a[l]];s++;snap([l,i-1]);qs(l,i-2);qs(i,r);})(0,a.length-1);}
+ snap();return F;}
+function draw(){const f=frames[fi],n=f.a.length,w=cv.width/n;cx.clearRect(0,0,cv.width,cv.height);const cs=getComputedStyle(document.body);
+ f.a.forEach((v,i)=>{const h=v/n*(cv.height-10);cx.fillStyle=f.h.includes(i)?'#e07b00':cs.getPropertyValue('--acc2');cx.fillRect(i*w+1,cv.height-h,w-2,h);});
+ $('stats').textContent=`${$('algo').selectedOptions[0].text}: step ${fi}/${frames.length-1} | comparisons: ${f.c} | swaps/writes: ${f.s}`;}
+function load(){clearInterval(timer);timer=null;$('play').textContent='Play';frames=run($('algo').value,base);fi=0;draw();}
+function gen(){base=mk();load();}
+$('gen').onclick=gen;$('algo').onchange=load;$('kind').onchange=gen;$('size').oninput=gen;
+$('step').onclick=()=>{if(fi<frames.length-1){fi++;draw();}};
+$('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='Play';return;}$('play').textContent='Pause';timer=setInterval(()=>{if(fi<frames.length-1){fi=Math.min(fi+1,frames.length-1);draw();}else{clearInterval(timer);timer=null;$('play').textContent='Play';}},60);};
+$('cmp').onclick=()=>{let h='<table><tr><th>Algorithm</th><th>Comparisons</th><th>Swaps/writes</th></tr>';['bubble','selection','insertion','merge','quick'].forEach(x=>{const f=run(x,base),l=f[f.length-1];h+=`<tr><td>${x}</td><td>${l.c}</td><td>${l.s}</td></tr>`;});$('tbl').innerHTML=h+'</table><p>Same array, same input. Which one surprised you?</p>';};
+gen();
+const N=6;let q,fr,rr,cnt;function qreset(){q=Array(N).fill(null);fr=0;rr=-1;cnt=0;$('qmsg').textContent='Queue is empty.';qd();}
+function qd(){$('slots').innerHTML=q.map((v,i)=>`<div style="width:78px;border:2px solid var(--acc2);border-radius:8px;padding:6px;text-align:center"><div style="font-size:.75rem;color:var(--mut)">index ${i}</div><div style="font-size:1.2rem;min-height:1.7rem">${v===null?'':v}</div><div style="font-size:.75rem;font-weight:bold">${cnt&&i===fr?'FRONT ':''}${cnt&&i===rr?'REAR':''}</div></div>`).join('');}
+$('enq').onclick=()=>{if(cnt===N){$('qmsg').textContent='Overflow: queue is full (count = size).';return;}rr=(rr+1)%N;q[rr]=+$('qv').value;cnt++;$('qv').value=+$('qv').value+10;$('qmsg').textContent=`Enqueued. rear = ${rr}, count = ${cnt}.`;qd();};
+$('deq').onclick=()=>{if(cnt===0){$('qmsg').textContent='Underflow: queue is empty.';return;}const v=q[fr];q[fr]=null;fr=(fr+1)%N;cnt--;$('qmsg').textContent=`Dequeued ${v}. front = ${fr}, count = ${cnt}.`;qd();};
+$('qrs').onclick=qreset;qreset();
+</script><footer>CGC University, Mohali | Dept. of CSE | Silla Ann Regi | Dummy data only. Built during CBPAI-Advanced (UGC-MMTTP, IIT Ropar).</footer></body></html>

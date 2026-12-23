@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>स्टैक – UCS201</title><link rel="stylesheet" href="style.css"></head><body><header><h1>स्टैक (Stack) – हिन्दी अध्ययन सामग्री</h1><p>UCS201 | इकाई 2 | CO2</p></header><nav><a href="hi.html">मुख्य पृष्ठ</a><a href="index.html">English</a><a href="simulation.html">सिमुलेशन</a></nav><main>
+<section><h2>स्टैक क्या है?</h2><div class="card"><p>स्टैक एक रैखिक (linear) डेटा संरचना है जिसमें तत्व केवल एक ही सिरे से जोड़े या हटाए जाते हैं। इस सिरे को <b>top</b> कहते हैं। इसका नियम <b>LIFO (Last In, First Out)</b> है, यानी जो तत्व सबसे बाद में डाला गया, वही सबसे पहले निकलता है।</p><p><b>रोज़मर्रा के उदाहरण:</b> थालियों की ढेरी, ब्राउज़र का Back बटन, टेक्स्ट एडिटर का Undo।</p></div></section>
+<section><h2>मूल संक्रियाएँ (Operations)</h2><table><tr><th>संक्रिया</th><th>कार्य</th><th>समय जटिलता</th></tr><tr><td>push(x)</td><td>top पर तत्व x जोड़ना</td><td>O(1)</td></tr><tr><td>pop()</td><td>top का तत्व हटाकर लौटाना</td><td>O(1)</td></tr><tr><td>peek()</td><td>top का तत्व देखना, हटाए बिना</td><td>O(1)</td></tr><tr><td>isEmpty() / isFull()</td><td>स्टैक खाली या भरा है, यह जाँचना</td><td>O(1)</td></tr></table></section>
+<section><h2>ओवरफ़्लो और अंडरफ़्लो</h2><div class="card"><ul><li><b>Overflow:</b> स्टैक भरा होने पर push करने की कोशिश।</li><li><b>Underflow:</b> स्टैक खाली होने पर pop करने की कोशिश।</li></ul></div></section>
+<section><h2>ऐरे द्वारा कार्यान्वयन (C भाषा)</h2><pre>#define MAX 5
+int stack[MAX], top = -1;
+
+void push(int x) {
+    if (top == MAX - 1) { printf("Overflow\n"); return; }
+    stack[++top] = x;
+}
+int pop() {
+    if (top == -1) { printf("Underflow\n"); return -1; }
+    return stack[top--];
+}</pre><p>यहाँ <code>top = -1</code> का अर्थ है कि स्टैक खाली है।</p></section>
+<section><h2>स्टैक के उपयोग</h2><ul><li>Infix से postfix में बदलना और postfix का मान निकालना</li><li>कोष्ठकों का संतुलन (balanced parentheses) जाँचना</li><li>Recursion में function calls का call stack</li><li>Undo/Redo सुविधाएँ</li></ul></section>
+<section><h2>अभ्यास प्रश्न</h2><ol><li>खाली स्टैक पर क्रम से push(5), push(8), pop(), push(3) करने के बाद स्टैक में क्या होगा?</li><li>Overflow और underflow में अंतर उदाहरण सहित समझाइए।</li><li>अभिव्यक्ति A+B*C का postfix रूप लिखिए।</li></ol></section></main><footer>CGC University, Mohali | Dept. of CSE | Silla Ann Regi | Dummy data only. Built during CBPAI-Advanced (UGC-MMTTP, IIT Ropar).</footer></body></html>
